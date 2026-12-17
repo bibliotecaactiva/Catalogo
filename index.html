@@ -247,17 +247,20 @@
       border-top-color: var(--dorado);
     }
     .portada {
-      height: 230px;
-      background: #e5e7eb;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #eef2f6;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      border-bottom: 1px solid #e2e8f0;
     }
     .portada img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 0.45rem;
     }
     .portada-gen {
       width: 100%;
@@ -275,7 +278,8 @@
     .portada-gen span { font-size: 0.78rem; color: #e2e8f0; }
     .info { padding: 0.95rem; display: flex; flex-direction: column; flex-grow: 1; }
     .titulo { font-size: 0.92rem; font-weight: bold; color: var(--azul-oscuro); margin-bottom: 0.25rem; }
-    .autor { font-size: 0.8rem; color: var(--gris); margin-bottom: 0.75rem; }
+    .autor { font-size: 0.8rem; color: var(--gris); margin-bottom: 0.3rem; }
+    .isbn-card { font-size: 0.72rem; color: #475569; margin-bottom: 0.65rem; word-break: break-word; }
     .etiquetas { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .badge { font-size: 0.72rem; padding: 0.22rem 0.5rem; border-radius: 4px; background: var(--verde-claro); color: var(--verde-biblio); font-weight: bold; }
     .ubicacion { background: var(--dorado-claro); color: #8a6a18; }
@@ -321,6 +325,7 @@
       .identidad-colegio { flex-direction: column; }
       .titulos-colegio h1 { font-size: 1.2rem; }
       .btn-buscar { width: 100%; }
+      .grilla { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem; }
     }
   </style>
 </head>
@@ -352,8 +357,9 @@
       <option value="titulo">Título del libro</option>
       <option value="autor">Autor</option>
       <option value="inventario">N° de Inventario</option>
+      <option value="isbn">ISBN</option>
     </select>
-    <input type="text" id="buscador" placeholder="Escribí título, autor, temática (ej: literatura argentina) o inventario...">
+    <input type="text" id="buscador" placeholder="Escribí título, autor, temática, inventario o ISBN...">
     <button type="button" class="btn-buscar" id="btnBuscar">Buscar</button>
     <select id="filtroTema" aria-label="Filtrar por temática">
       <option value="">Todas las temáticas</option>
@@ -391,6 +397,10 @@
     let resultadosActuales = [];
     let paginaActual = 1;
 
+    const colaGoogle = [];
+    let procesandoGoogle = false;
+    let googleBloqueadoHasta = 0;
+
     function normalizar(texto) {
       return (texto || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
@@ -401,6 +411,19 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function obtenerISBN(libro) {
+      return (libro.isbn || '').toString().trim().replace(/[,;:\s]+$/, '');
+    }
+
+    function extraerCodigoISBN(texto) {
+      const limpio = (texto || '').toString().toUpperCase().replace(/[^0-9X]/g, '');
+      const match13 = limpio.match(/97[89]\d{10}/);
+      if (match13) return match13[0];
+      const match10 = limpio.match(/\d{9}[\dX]/);
+      if (match10) return match10[0];
+      return '';
     }
 
     function esTemaValido(texto) {
@@ -456,10 +479,101 @@
       return `<div class="portada-gen"><strong>${escaparHTML(t)}</strong><span>${escaparHTML(a)}</span></div>`;
     }
 
+    function leerCacheGoogle(isbn) {
+      try {
+        return sessionStorage.getItem('gb_cover_' + isbn);
+      } catch {
+        return null;
+      }
+    }
+
+    function guardarCacheGoogle(isbn, valor) {
+      try {
+        sessionStorage.setItem('gb_cover_' + isbn, valor);
+      } catch {}
+    }
+
+    function mostrarImgSiCarga(contenedor, url, titulo, onFail) {
+      const img = new Image();
+      img.alt = `Tapa de ${titulo}`;
+      img.onload = () => {
+        if (!contenedor.isConnected) return;
+        if (img.naturalWidth < 20 || img.naturalHeight < 20) {
+          if (onFail) onFail();
+          return;
+        }
+        contenedor.innerHTML = '';
+        contenedor.appendChild(img);
+      };
+      img.onerror = () => {
+        if (onFail) onFail();
+      };
+      img.src = url;
+    }
+
+    function procesarColaGoogle() {
+      if (procesandoGoogle || !colaGoogle.length) return;
+      if (Date.now() < googleBloqueadoHasta) {
+        colaGoogle.length = 0;
+        return;
+      }
+      procesandoGoogle = true;
+      const tarea = colaGoogle.shift();
+
+      if (!tarea.contenedor.isConnected) {
+        procesandoGoogle = false;
+        procesarColaGoogle();
+        return;
+      }
+
+      const enCache = leerCacheGoogle(tarea.isbn);
+      if (enCache !== null) {
+        if (enCache !== 'NONE') mostrarImgSiCarga(tarea.contenedor, enCache, tarea.titulo);
+        procesandoGoogle = false;
+        procesarColaGoogle();
+        return;
+      }
+
+      fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(tarea.isbn)}&fields=items(volumeInfo/imageLinks)`)
+        .then(r => {
+          if (r.status === 429) {
+            googleBloqueadoHasta = Date.now() + 60000;
+            throw new Error('rate-limit');
+          }
+          if (!r.ok) throw new Error('http-' + r.status);
+          return r.json();
+        })
+        .then(data => {
+          const links = data && data.items && data.items[0] && data.items[0].volumeInfo && data.items[0].volumeInfo.imageLinks;
+          let url = links ? (links.thumbnail || links.smallThumbnail || '') : '';
+          if (url) {
+            url = url.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
+            guardarCacheGoogle(tarea.isbn, url);
+            if (tarea.contenedor.isConnected) {
+              mostrarImgSiCarga(tarea.contenedor, url, tarea.titulo);
+            }
+          } else {
+            guardarCacheGoogle(tarea.isbn, 'NONE');
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          setTimeout(() => {
+            procesandoGoogle = false;
+            procesarColaGoogle();
+          }, 220);
+        });
+    }
+
     function cargarPortada(contenedor, libro) {
+      // Muestra la portada institucional mientras busca la tapa real
+      contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+
       const fuentes = [];
       const inv = (libro.inventario || '').split(',')[0].replace(/[^a-zA-Z0-9_-]/g, '').trim();
-      const isbn = (libro.isbn || '').replace(/[^0-9Xx]/g, '').trim();
+      const isbnRaw = obtenerISBN(libro);
+      const isbnArchivo = isbnRaw.replace(/[^0-9Xx]/g, '').trim();
+      const isbnApi = extraerCodigoISBN(isbnRaw);
 
       if (libro.portada) fuentes.push(libro.portada.trim());
       if (inv) {
@@ -467,29 +581,45 @@
         fuentes.push(`portadas/${inv}.jpeg`);
         fuentes.push(`portadas/${inv}.png`);
       }
-      if (isbn) {
-        fuentes.push(`portadas/${isbn}.jpg`);
-        fuentes.push(`portadas/${isbn}.jpeg`);
-        fuentes.push(`portadas/${isbn}.png`);
-        fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`);
+      if (isbnArchivo) {
+        fuentes.push(`portadas/${isbnArchivo}.jpg`);
+        fuentes.push(`portadas/${isbnArchivo}.jpeg`);
+        fuentes.push(`portadas/${isbnArchivo}.png`);
+      }
+      if (isbnApi && isbnApi !== isbnArchivo) {
+        fuentes.push(`portadas/${isbnApi}.jpg`);
+        fuentes.push(`portadas/${isbnApi}.jpeg`);
+        fuentes.push(`portadas/${isbnApi}.png`);
+      }
+      if (isbnApi && (isbnApi.length === 10 || isbnApi.length === 13)) {
+        fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbnApi}-L.jpg?default=false`);
       }
 
-      if (!fuentes.length) {
-        contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+      const fuentesUnicas = [...new Set(fuentes)];
+
+      function intentarGoogle() {
+        if (!contenedor.isConnected) return;
+        if (!isbnApi || (isbnApi.length !== 10 && isbnApi.length !== 13)) return;
+        colaGoogle.push({ contenedor, isbn: isbnApi, titulo: libro.titulo });
+        procesarColaGoogle();
+      }
+
+      if (!fuentesUnicas.length) {
+        intentarGoogle();
         return;
       }
 
       let idx = 0;
-      const img = document.createElement('img');
-      img.alt = `Tapa de ${libro.titulo}`;
-      img.loading = 'lazy';
-      img.onerror = () => {
-        idx++;
-        if (idx < fuentes.length) img.src = fuentes[idx];
-        else contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
-      };
-      img.src = fuentes[0];
-      contenedor.appendChild(img);
+      function probarSiguiente() {
+        if (!contenedor.isConnected) return;
+        if (idx >= fuentesUnicas.length) {
+          intentarGoogle();
+          return;
+        }
+        const url = fuentesUnicas[idx++];
+        mostrarImgSiCarga(contenedor, url, libro.titulo, probarSiguiente);
+      }
+      probarSiguiente();
     }
 
     function abrirFicha(libro) {
@@ -505,7 +635,7 @@
         ['Resumen / Notas', libro.resumen],
         ['Ubicación (Estante)', libro.ubicacion],
         ['N° de Inventario', libro.inventario],
-        ['ISBN', libro.isbn]
+        ['ISBN', obtenerISBN(libro)]
       ];
       document.getElementById('modalTabla').innerHTML = campos
         .filter(([, val]) => val)
@@ -594,6 +724,7 @@
       grilla.innerHTML = '';
       resultadosActuales.slice(inicio, fin).forEach(libro => {
         const primerTema = obtenerTemasValidos(libro)[0] || '';
+        const isbnTexto = obtenerISBN(libro);
         const card = document.createElement('article');
         card.className = 'tarjeta';
         card.innerHTML = `
@@ -601,6 +732,7 @@
           <div class="info">
             <div class="titulo">${escaparHTML(libro.titulo)}</div>
             <div class="autor">${escaparHTML(libro.autor || 'Autor no especificado')}</div>
+            ${isbnTexto ? `<div class="isbn-card">ISBN: ${escaparHTML(isbnTexto)}</div>` : ''}
             <div class="etiquetas">
               ${primerTema ? `<span class="badge">${escaparHTML(primerTema)}</span>` : ''}
               ${libro.ubicacion ? `<span class="badge ubicacion">${escaparHTML(libro.ubicacion)}</span>` : ''}
@@ -637,14 +769,22 @@
         else if (tipo === 'autor') campoTexto = l.autor;
         else if (tipo === 'temas') campoTexto = `${temasTexto} ${l.titulo} ${l.coleccion} ${l.resumen}`;
         else if (tipo === 'inventario') campoTexto = l.inventario;
-        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${l.editorial} ${l.coleccion} ${l.resumen}`;
+        else if (tipo === 'isbn') campoTexto = obtenerISBN(l);
+        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${obtenerISBN(l)} ${l.editorial} ${l.coleccion} ${l.resumen}`;
 
         const textoNorm = normalizar(campoTexto);
-        const coincideBusqueda = !q || (
-          tipo === 'inventario'
-            ? textoNorm.includes(q)
-            : palabras.every(p => textoNorm.includes(p))
-        );
+        let coincideBusqueda = true;
+        if (q) {
+          if (tipo === 'inventario') {
+            coincideBusqueda = textoNorm.includes(q);
+          } else if (tipo === 'isbn') {
+            const qIsbn = q.replace(/[^0-9x]/g, '');
+            const cIsbn = textoNorm.replace(/[^0-9x]/g, '');
+            coincideBusqueda = qIsbn ? cIsbn.includes(qIsbn) : textoNorm.includes(q);
+          } else {
+            coincideBusqueda = palabras.every(p => textoNorm.includes(p));
+          }
+        }
 
         const coincideTema = !t ||
           normalizar(temasTexto).includes(t) ||
@@ -685,7 +825,9 @@
         });
         renderizarPagina();
       })
-      .catch(() => { document.getElementById('contador').textContent = 'No se pudo cargar libros.csv.'; });
+      .catch(err => {
+        document.getElementById('contador').textContent = `No se pudo cargar libros.csv (${err.message}).`;
+      });
 
     document.getElementById('btnBuscar').addEventListener('click', filtrar);
     document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
