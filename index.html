@@ -408,3 +408,293 @@
       if (t.length < 3) return false;
       // Descarta restos de indicadores/separadores MARC o ISIS (#, ^)
       if (/[#^]/.test(t) || t.includes('\x1F')) return false;
+      // Exige al menos 3 letras (filtra #4, 006596, 1810-1817, 126 p, 242 p., ISBNs)
+      const letras = t.match(/[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g) || [];
+      if (letras.length < 3) return false;
+      // Descarta extensión física / páginas / volúmenes / tomos
+      if (/^\d+[\d\s,.-]*(p|pp|p[aá]g|p[aá]gs|p[aá]gina|p[aá]ginas|h|hs|hojas?|vol|vols|volumen|vol[uú]menes|tomo|tomos|ej|ejem|ejemplar|ejemplares|cm)\.?$/i.test(t)) return false;
+      if (/(?:^|\s)\d+\s*(?:p\.|pp\.|p[aá]g\.?|p[aá]gs\.?|p[aá]ginas?)(?:\s|$|[,;:])/i.test(t)) return false;
+      // Descarta menciones de edición y reimpresión (ej: 1ª ed., 2° reimp.)
+      if (/^\d+.*\b(?:ed|edici[oó]n|reimp|reimpresi[oó]n)(?:\.|\s|$|[,;:])/i.test(t)) return false;
+      // Descarta ISBN
+      if (/\b(?:97[89][-\s]?)?\d{1,5}[-\s]\d{1,7}[-\s]\d{1,7}[-\s][\dXx]\b/.test(t)) return false;
+      if (/^isbn\b/i.test(t)) return false;
+      return true;
+    }
+
+    function obtenerTemasValidos(libro) {
+      return (libro.temas || '')
+        .split(',')
+        .map(t => t.trim().replace(/^[.,;:\s]+|[.,;:\s]+$/g, ''))
+        .filter(esTemaValido);
+    }
+
+    function parsearCSV(texto) {
+      const lineas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+      if (lineas.length < 2) return [];
+      const sep = lineas[0].includes(';') ? ';' : ',';
+      const cols = lineas[0].split(sep).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+      return lineas.slice(1).map(linea => {
+        const vals = []; let cur = '', comillas = false;
+        for (let i = 0; i < linea.length; i++) {
+          const ch = linea[i];
+          if (ch === '"') {
+            if (comillas && linea[i + 1] === '"') { cur += '"'; i++; }
+            else comillas = !comillas;
+          } else if (ch === sep && !comillas) {
+            vals.push(cur.trim()); cur = '';
+          } else cur += ch;
+        }
+        vals.push(cur.trim());
+        const obj = {};
+        cols.forEach((c, i) => obj[c] = vals[i] || '');
+        return obj;
+      }).filter(l => l.titulo);
+    }
+
+    function portadaGen(t, a) {
+      return `<div class="portada-gen"><strong>${escaparHTML(t)}</strong><span>${escaparHTML(a)}</span></div>`;
+    }
+
+    function cargarPortada(contenedor, libro) {
+      const fuentes = [];
+      const inv = (libro.inventario || '').split(',')[0].replace(/[^a-zA-Z0-9_-]/g, '').trim();
+      const isbn = (libro.isbn || '').replace(/[^0-9Xx]/g, '').trim();
+
+      if (libro.portada) fuentes.push(libro.portada.trim());
+      if (inv) {
+        fuentes.push(`portadas/${inv}.jpg`);
+        fuentes.push(`portadas/${inv}.jpeg`);
+        fuentes.push(`portadas/${inv}.png`);
+      }
+      if (isbn) {
+        fuentes.push(`portadas/${isbn}.jpg`);
+        fuentes.push(`portadas/${isbn}.jpeg`);
+        fuentes.push(`portadas/${isbn}.png`);
+        fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`);
+      }
+
+      if (!fuentes.length) {
+        contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+        return;
+      }
+
+      let idx = 0;
+      const img = document.createElement('img');
+      img.alt = `Tapa de ${libro.titulo}`;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        idx++;
+        if (idx < fuentes.length) img.src = fuentes[idx];
+        else contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+      };
+      img.src = fuentes[0];
+      contenedor.appendChild(img);
+    }
+
+    function abrirFicha(libro) {
+      document.getElementById('modalTitulo').textContent = libro.titulo;
+      const campos = [
+        ['Autor/es', libro.autor],
+        ['Editorial', libro.editorial],
+        ['Lugar de publicación', libro.lugar],
+        ['Año', libro['año'] || libro.anio],
+        ['Descripción física', libro.paginas],
+        ['Colección / Serie', libro.coleccion],
+        ['Materias / Temas', obtenerTemasValidos(libro).join(', ')],
+        ['Resumen / Notas', libro.resumen],
+        ['Ubicación (Estante)', libro.ubicacion],
+        ['N° de Inventario', libro.inventario],
+        ['ISBN', libro.isbn]
+      ];
+      document.getElementById('modalTabla').innerHTML = campos
+        .filter(([, val]) => val)
+        .map(([k, val]) => `<tr><th>${escaparHTML(k)}</th><td>${escaparHTML(val)}</td></tr>`).join('');
+      document.getElementById('modalFondo').classList.add('activo');
+    }
+
+    function generarPaginas(actual, total) {
+      if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+      }
+      const paginas = [1];
+      let inicio = Math.max(2, actual - 1);
+      let fin = Math.min(total - 1, actual + 1);
+      if (actual <= 3) fin = 4;
+      if (actual >= total - 2) inicio = total - 3;
+      if (inicio > 2) paginas.push('...');
+      for (let i = inicio; i <= fin; i++) paginas.push(i);
+      if (fin < total - 1) paginas.push('...');
+      paginas.push(total);
+      return paginas;
+    }
+
+    function irAPagina(num) {
+      paginaActual = num;
+      renderizarPagina();
+      const barra = document.getElementById('barraControles');
+      if (barra) window.scrollTo({ top: Math.max(0, barra.offsetTop - 12), behavior: 'smooth' });
+    }
+
+    function pintarPaginacion(contenedor, totalPaginas) {
+      contenedor.innerHTML = '';
+      if (totalPaginas <= 1) return;
+
+      const btnAnt = document.createElement('button');
+      btnAnt.type = 'button';
+      btnAnt.textContent = 'Anterior';
+      btnAnt.disabled = paginaActual <= 1;
+      btnAnt.addEventListener('click', () => irAPagina(paginaActual - 1));
+      contenedor.appendChild(btnAnt);
+
+      generarPaginas(paginaActual, totalPaginas).forEach(item => {
+        if (item === '...') {
+          const span = document.createElement('span');
+          span.className = 'puntos';
+          span.textContent = '…';
+          contenedor.appendChild(span);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = item;
+          if (item === paginaActual) btn.className = 'activa';
+          btn.addEventListener('click', () => irAPagina(item));
+          contenedor.appendChild(btn);
+        }
+      });
+
+      const btnSig = document.createElement('button');
+      btnSig.type = 'button';
+      btnSig.textContent = 'Siguiente';
+      btnSig.disabled = paginaActual >= totalPaginas;
+      btnSig.addEventListener('click', () => irAPagina(paginaActual + 1));
+      contenedor.appendChild(btnSig);
+    }
+
+    function renderizarPagina() {
+      const grilla = document.getElementById('grilla');
+      const total = resultadosActuales.length;
+      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const fin = Math.min(inicio + POR_PAGINA, total);
+
+      if (!total) {
+        document.getElementById('contador').textContent = 'Mostrando 0 libros';
+        grilla.innerHTML = '<p style="grid-column: 1/-1; color: #5c6773;">No se encontraron libros con ese criterio de búsqueda.</p>';
+        document.getElementById('paginacionSuperior').innerHTML = '';
+        document.getElementById('paginacionInferior').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('contador').textContent =
+        `Mostrando ${inicio + 1}–${fin} de ${total} ${total === 1 ? 'libro' : 'libros'} (página ${paginaActual} de ${totalPaginas})`;
+
+      grilla.innerHTML = '';
+      resultadosActuales.slice(inicio, fin).forEach(libro => {
+        const primerTema = obtenerTemasValidos(libro)[0] || '';
+        const card = document.createElement('article');
+        card.className = 'tarjeta';
+        card.innerHTML = `
+          <div class="portada"></div>
+          <div class="info">
+            <div class="titulo">${escaparHTML(libro.titulo)}</div>
+            <div class="autor">${escaparHTML(libro.autor || 'Autor no especificado')}</div>
+            <div class="etiquetas">
+              ${primerTema ? `<span class="badge">${escaparHTML(primerTema)}</span>` : ''}
+              ${libro.ubicacion ? `<span class="badge ubicacion">${escaparHTML(libro.ubicacion)}</span>` : ''}
+            </div>
+            <button class="btn-ficha">Ver ficha completa</button>
+          </div>`;
+        cargarPortada(card.querySelector('.portada'), libro);
+        card.addEventListener('click', () => abrirFicha(libro));
+        grilla.appendChild(card);
+      });
+
+      pintarPaginacion(document.getElementById('paginacionSuperior'), totalPaginas);
+      pintarPaginacion(document.getElementById('paginacionInferior'), totalPaginas);
+    }
+
+    function actualizarBotonLimpiar() {
+      const hayFiltro =
+        document.getElementById('buscador').value.trim() !== '' ||
+        document.getElementById('filtroTema').value !== '' ||
+        document.getElementById('tipoBusqueda').value !== 'todo';
+      document.getElementById('btnLimpiar').classList.toggle('visible', hayFiltro);
+    }
+
+    function filtrar() {
+      const q = normalizar(document.getElementById('buscador').value.trim());
+      const palabras = q ? q.split(/\s+/).filter(Boolean) : [];
+      const tipo = document.getElementById('tipoBusqueda').value;
+      const t = normalizar(document.getElementById('filtroTema').value.trim());
+
+      resultadosActuales = libros.filter(l => {
+        const temasTexto = obtenerTemasValidos(l).join(' ');
+        let campoTexto = '';
+        if (tipo === 'titulo') campoTexto = l.titulo;
+        else if (tipo === 'autor') campoTexto = l.autor;
+        else if (tipo === 'temas') campoTexto = `${temasTexto} ${l.titulo} ${l.coleccion} ${l.resumen}`;
+        else if (tipo === 'inventario') campoTexto = l.inventario;
+        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${l.editorial} ${l.coleccion} ${l.resumen}`;
+
+        const textoNorm = normalizar(campoTexto);
+        const coincideBusqueda = !q || (
+          tipo === 'inventario'
+            ? textoNorm.includes(q)
+            : palabras.every(p => textoNorm.includes(p))
+        );
+
+        const coincideTema = !t ||
+          normalizar(temasTexto).includes(t) ||
+          normalizar(`${l.titulo} ${l.coleccion} ${l.resumen}`).includes(t);
+
+        return coincideBusqueda && coincideTema;
+      });
+
+      paginaActual = 1;
+      actualizarBotonLimpiar();
+      renderizarPagina();
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('tipoBusqueda').value = 'todo';
+      document.getElementById('buscador').value = '';
+      document.getElementById('filtroTema').value = '';
+      filtrar();
+    }
+
+    fetch('libros.csv', { cache: 'no-cache' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(txt => {
+        libros = parsearCSV(txt);
+        resultadosActuales = libros;
+        const mapaTemas = new Map();
+        libros.forEach(l => obtenerTemasValidos(l).forEach(t => {
+          const clave = normalizar(t);
+          if (!mapaTemas.has(clave)) mapaTemas.set(clave, t);
+        }));
+        const sel = document.getElementById('filtroTema');
+        [...mapaTemas.values()].sort((a, b) => a.localeCompare(b, 'es')).forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t; opt.textContent = t; sel.appendChild(opt);
+        });
+        renderizarPagina();
+      })
+      .catch(() => { document.getElementById('contador').textContent = 'No se pudo cargar libros.csv.'; });
+
+    document.getElementById('btnBuscar').addEventListener('click', filtrar);
+    document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
+    document.getElementById('buscador').addEventListener('input', filtrar);
+    document.getElementById('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') filtrar(); });
+    document.getElementById('tipoBusqueda').addEventListener('change', filtrar);
+    document.getElementById('filtroTema').addEventListener('change', filtrar);
+    document.getElementById('btnCerrar').addEventListener('click', () => document.getElementById('modalFondo').classList.remove('activo'));
+    document.getElementById('modalFondo').addEventListener('click', e => { if (e.target.id === 'modalFondo') e.target.classList.remove('activo'); });
+  </script>
+</body>
+</html>
