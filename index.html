@@ -114,7 +114,7 @@
     /* Buscador y filtros */
     .controles {
       max-width: 1100px;
-      margin: -1.5rem auto 1.4rem;
+      margin: -1.5rem auto 1.2rem;
       padding: 1rem;
       background: white;
       border-radius: 10px;
@@ -132,9 +132,9 @@
       font-size: 0.88rem;
       background: white;
     }
-    .controles #tipoBusqueda { flex: 1; min-width: 170px; }
+    .controles #tipoBusqueda { flex: 1.1; min-width: 185px; }
     .controles #buscador { flex: 2.2; min-width: 210px; }
-    .controles #filtroTema { flex: 1.2; min-width: 170px; }
+    .controles #filtroTema { flex: 1.2; min-width: 180px; max-width: 100%; }
     .btn-buscar {
       background: var(--azul-colegio);
       color: white;
@@ -149,18 +149,83 @@
     }
     .btn-buscar:hover { background: var(--azul-oscuro); }
 
-    .contador {
+    .barra-info {
       max-width: 1100px;
       margin: 0 auto 1rem;
       padding: 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .contador {
       font-size: 0.85rem;
       color: var(--gris);
+    }
+    .btn-limpiar {
+      display: none;
+      background: none;
+      border: 1px solid #cbd5e1;
+      color: var(--azul-oscuro);
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-limpiar:hover { background: #e2e8f0; }
+    .btn-limpiar.visible { display: inline-block; }
+
+    /* Paginación */
+    .paginacion {
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+      padding: 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .paginacion.superior { margin: 0 auto 1.2rem; }
+    .paginacion button {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 0.7rem;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: var(--azul-oscuro);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .paginacion button:hover:not(:disabled):not(.activa) {
+      background: #e2e8f0;
+      border-color: var(--azul-colegio);
+    }
+    .paginacion button.activa {
+      background: var(--azul-colegio);
+      color: white;
+      border-color: var(--azul-colegio);
+    }
+    .paginacion button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .paginacion .puntos {
+      padding: 0 0.3rem;
+      color: var(--gris);
+      font-size: 0.85rem;
     }
 
     /* Grilla de libros */
     .grilla {
       max-width: 1100px;
-      margin: 0 auto 3rem;
+      margin: 0 auto 2rem;
       padding: 0 1rem;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -245,6 +310,11 @@
       background: white;
     }
     footer a { color: var(--azul-colegio); font-weight: bold; text-decoration: none; }
+    footer .creditos {
+      margin-top: 0.35rem;
+      font-size: 0.76rem;
+      color: #6b7280;
+    }
 
     @media (max-width: 650px) {
       .header-inner { justify-content: center; text-align: center; }
@@ -259,12 +329,12 @@
     <div class="header-inner">
       <div class="identidad-colegio">
         <div class="logo-colegio-wrap">
-          <img src="logo-colegio.jpg" alt="Escudo Colegio Merceditas de San Martín de CE.S.A.P." onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo-colegio.jpeg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='logo-colegio.png';}">
+          <img src="logo-colegio.jpeg" alt="Escudo Colegio Merceditas de San Martín de CE.S.A.P.">
         </div>
         <div class="titulos-colegio">
           <h1>Colegio Merceditas de San Martín de CE.S.A.P.</h1>
           <div class="subtitulo-biblio">
-            <img src="logo-biblioteca.jpg" alt="Logo Biblioteca Activa" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo-biblioteca.jpeg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='logo-biblioteca.png';}">
+            <img src="logo-biblioteca.jpeg" alt="Logo Biblioteca Activa">
             <span>Biblioteca Activa — Catálogo en línea</span>
           </div>
         </div>
@@ -275,23 +345,29 @@
     </div>
   </header>
 
-  <div class="controles">
+  <div class="controles" id="barraControles">
     <select id="tipoBusqueda" aria-label="Buscar por">
       <option value="todo">Buscar en: Todo</option>
+      <option value="temas">Temática (materia, título, resumen)</option>
       <option value="titulo">Título del libro</option>
       <option value="autor">Autor</option>
-      <option value="temas">Materia / Tema</option>
       <option value="inventario">N° de Inventario</option>
     </select>
-    <input type="text" id="buscador" placeholder="Escribí título, autor, materia o N° de inventario...">
+    <input type="text" id="buscador" placeholder="Escribí título, autor, temática (ej: literatura argentina) o inventario...">
     <button type="button" class="btn-buscar" id="btnBuscar">Buscar</button>
-    <select id="filtroTema" aria-label="Filtrar por materia">
-      <option value="">Todas las materias</option>
+    <select id="filtroTema" aria-label="Filtrar por temática">
+      <option value="">Todas las temáticas</option>
     </select>
   </div>
 
-  <div class="contador" id="contador">Cargando catálogo...</div>
+  <div class="barra-info">
+    <div class="contador" id="contador">Cargando catálogo...</div>
+    <button type="button" class="btn-limpiar" id="btnLimpiar">Limpiar filtros</button>
+  </div>
+
+  <nav class="paginacion superior" id="paginacionSuperior" aria-label="Paginación superior"></nav>
   <main class="grilla" id="grilla"></main>
+  <nav class="paginacion" id="paginacionInferior" aria-label="Paginación inferior"></nav>
 
   <div class="modal-fondo" id="modalFondo">
     <div class="modal">
@@ -302,12 +378,18 @@
   </div>
 
   <footer>
-    Biblioteca Activa · Colegio Merceditas de San Martín de CE.S.A.P. ·
-    <a href="mailto:bibliotecaactivacesap@gmail.com">bibliotecaactivacesap@gmail.com</a>
+    <div>
+      Biblioteca Activa · Colegio Merceditas de San Martín de CE.S.A.P. ·
+      <a href="mailto:bibliotecaactivacesap@gmail.com">bibliotecaactivacesap@gmail.com</a>
+    </div>
+    <div class="creditos">Sitio diseñado por Bibl. María A. Begueri</div>
   </footer>
 
   <script>
+    const POR_PAGINA = 24;
     let libros = [];
+    let resultadosActuales = [];
+    let paginaActual = 1;
 
     function normalizar(texto) {
       return (texto || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -321,17 +403,47 @@
         .replace(/"/g, '&quot;');
     }
 
+    function esTemaValido(texto) {
+      const t = (texto || '').toString().trim();
+      if (t.length < 3) return false;
+      // Descarta restos de indicadores/separadores MARC o ISIS (#, ^)
+      if (/[#^]/.test(t) || t.includes('\x1F')) return false;
+      // Exige al menos 3 letras (filtra #4, 006596, 1810-1817, 126 p, 242 p., ISBNs)
+      const letras = t.match(/[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g) || [];
+      if (letras.length < 3) return false;
+      // Descarta extensión física / páginas / volúmenes / tomos
+      if (/^\d+[\d\s,.-]*(p|pp|p[aá]g|p[aá]gs|p[aá]gina|p[aá]ginas|h|hs|hojas?|vol|vols|volumen|vol[uú]menes|tomo|tomos|ej|ejem|ejemplar|ejemplares|cm)\.?$/i.test(t)) return false;
+      if (/(?:^|\s)\d+\s*(?:p\.|pp\.|p[aá]g\.?|p[aá]gs\.?|p[aá]ginas?)(?:\s|$|[,;:])/i.test(t)) return false;
+      // Descarta menciones de edición y reimpresión (ej: 1ª ed., 2° reimp.)
+      if (/^\d+.*\b(?:ed|edici[oó]n|reimp|reimpresi[oó]n)(?:\.|\s|$|[,;:])/i.test(t)) return false;
+      // Descarta ISBN
+      if (/\b(?:97[89][-\s]?)?\d{1,5}[-\s]\d{1,7}[-\s]\d{1,7}[-\s][\dXx]\b/.test(t)) return false;
+      if (/^isbn\b/i.test(t)) return false;
+      return true;
+    }
+
+    function obtenerTemasValidos(libro) {
+      return (libro.temas || '')
+        .split(',')
+        .map(t => t.trim().replace(/^[.,;:\s]+|[.,;:\s]+$/g, ''))
+        .filter(esTemaValido);
+    }
+
     function parsearCSV(texto) {
       const lineas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
       if (lineas.length < 2) return [];
       const sep = lineas[0].includes(';') ? ';' : ',';
-      const cols = lineas[0].split(sep).map(h => h.trim().toLowerCase());
+      const cols = lineas[0].split(sep).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
       return lineas.slice(1).map(linea => {
         const vals = []; let cur = '', comillas = false;
-        for (let ch of linea) {
-          if (ch === '"') comillas = !comillas;
-          else if (ch === sep && !comillas) { vals.push(cur.trim()); cur = ''; }
-          else cur += ch;
+        for (let i = 0; i < linea.length; i++) {
+          const ch = linea[i];
+          if (ch === '"') {
+            if (comillas && linea[i + 1] === '"') { cur += '"'; i++; }
+            else comillas = !comillas;
+          } else if (ch === sep && !comillas) {
+            vals.push(cur.trim()); cur = '';
+          } else cur += ch;
         }
         vals.push(cur.trim());
         const obj = {};
@@ -352,10 +464,12 @@
       if (libro.portada) fuentes.push(libro.portada.trim());
       if (inv) {
         fuentes.push(`portadas/${inv}.jpg`);
+        fuentes.push(`portadas/${inv}.jpeg`);
         fuentes.push(`portadas/${inv}.png`);
       }
       if (isbn) {
         fuentes.push(`portadas/${isbn}.jpg`);
+        fuentes.push(`portadas/${isbn}.jpeg`);
         fuentes.push(`portadas/${isbn}.png`);
         fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`);
       }
@@ -384,10 +498,10 @@
         ['Autor/es', libro.autor],
         ['Editorial', libro.editorial],
         ['Lugar de publicación', libro.lugar],
-        ['Año', libro.anio],
+        ['Año', libro['año'] || libro.anio],
         ['Descripción física', libro.paginas],
         ['Colección / Serie', libro.coleccion],
-        ['Materias / Temas', libro.temas],
+        ['Materias / Temas', obtenerTemasValidos(libro).join(', ')],
         ['Resumen / Notas', libro.resumen],
         ['Ubicación (Estante)', libro.ubicacion],
         ['N° de Inventario', libro.inventario],
@@ -399,19 +513,87 @@
       document.getElementById('modalFondo').classList.add('activo');
     }
 
-    function mostrarLibros(lista) {
-      const grilla = document.getElementById('grilla');
-      const extra = lista.length > 120 ? ' (se muestran los primeros 120; usá el buscador para afinar)' : '';
-      document.getElementById('contador').textContent = `Mostrando ${lista.length} ${lista.length === 1 ? 'libro' : 'libros'}${extra}`;
-      grilla.innerHTML = '';
+    function generarPaginas(actual, total) {
+      if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+      }
+      const paginas = [1];
+      let inicio = Math.max(2, actual - 1);
+      let fin = Math.min(total - 1, actual + 1);
+      if (actual <= 3) fin = 4;
+      if (actual >= total - 2) inicio = total - 3;
+      if (inicio > 2) paginas.push('...');
+      for (let i = inicio; i <= fin; i++) paginas.push(i);
+      if (fin < total - 1) paginas.push('...');
+      paginas.push(total);
+      return paginas;
+    }
 
-      if (!lista.length) {
+    function irAPagina(num) {
+      paginaActual = num;
+      renderizarPagina();
+      const barra = document.getElementById('barraControles');
+      if (barra) window.scrollTo({ top: Math.max(0, barra.offsetTop - 12), behavior: 'smooth' });
+    }
+
+    function pintarPaginacion(contenedor, totalPaginas) {
+      contenedor.innerHTML = '';
+      if (totalPaginas <= 1) return;
+
+      const btnAnt = document.createElement('button');
+      btnAnt.type = 'button';
+      btnAnt.textContent = 'Anterior';
+      btnAnt.disabled = paginaActual <= 1;
+      btnAnt.addEventListener('click', () => irAPagina(paginaActual - 1));
+      contenedor.appendChild(btnAnt);
+
+      generarPaginas(paginaActual, totalPaginas).forEach(item => {
+        if (item === '...') {
+          const span = document.createElement('span');
+          span.className = 'puntos';
+          span.textContent = '…';
+          contenedor.appendChild(span);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = item;
+          if (item === paginaActual) btn.className = 'activa';
+          btn.addEventListener('click', () => irAPagina(item));
+          contenedor.appendChild(btn);
+        }
+      });
+
+      const btnSig = document.createElement('button');
+      btnSig.type = 'button';
+      btnSig.textContent = 'Siguiente';
+      btnSig.disabled = paginaActual >= totalPaginas;
+      btnSig.addEventListener('click', () => irAPagina(paginaActual + 1));
+      contenedor.appendChild(btnSig);
+    }
+
+    function renderizarPagina() {
+      const grilla = document.getElementById('grilla');
+      const total = resultadosActuales.length;
+      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const fin = Math.min(inicio + POR_PAGINA, total);
+
+      if (!total) {
+        document.getElementById('contador').textContent = 'Mostrando 0 libros';
         grilla.innerHTML = '<p style="grid-column: 1/-1; color: #5c6773;">No se encontraron libros con ese criterio de búsqueda.</p>';
+        document.getElementById('paginacionSuperior').innerHTML = '';
+        document.getElementById('paginacionInferior').innerHTML = '';
         return;
       }
 
-      lista.slice(0, 120).forEach(libro => {
-        const primerTema = (libro.temas || '').split(',')[0].trim();
+      document.getElementById('contador').textContent =
+        `Mostrando ${inicio + 1}–${fin} de ${total} ${total === 1 ? 'libro' : 'libros'} (página ${paginaActual} de ${totalPaginas})`;
+
+      grilla.innerHTML = '';
+      resultadosActuales.slice(inicio, fin).forEach(libro => {
+        const primerTema = obtenerTemasValidos(libro)[0] || '';
         const card = document.createElement('article');
         card.className = 'tarjeta';
         card.innerHTML = `
@@ -429,44 +611,84 @@
         card.addEventListener('click', () => abrirFicha(libro));
         grilla.appendChild(card);
       });
+
+      pintarPaginacion(document.getElementById('paginacionSuperior'), totalPaginas);
+      pintarPaginacion(document.getElementById('paginacionInferior'), totalPaginas);
+    }
+
+    function actualizarBotonLimpiar() {
+      const hayFiltro =
+        document.getElementById('buscador').value.trim() !== '' ||
+        document.getElementById('filtroTema').value !== '' ||
+        document.getElementById('tipoBusqueda').value !== 'todo';
+      document.getElementById('btnLimpiar').classList.toggle('visible', hayFiltro);
     }
 
     function filtrar() {
       const q = normalizar(document.getElementById('buscador').value.trim());
+      const palabras = q ? q.split(/\s+/).filter(Boolean) : [];
       const tipo = document.getElementById('tipoBusqueda').value;
-      const t = normalizar(document.getElementById('filtroTema').value);
+      const t = normalizar(document.getElementById('filtroTema').value.trim());
 
-      const res = libros.filter(l => {
+      resultadosActuales = libros.filter(l => {
+        const temasTexto = obtenerTemasValidos(l).join(' ');
         let campoTexto = '';
         if (tipo === 'titulo') campoTexto = l.titulo;
         else if (tipo === 'autor') campoTexto = l.autor;
-        else if (tipo === 'temas') campoTexto = l.temas;
+        else if (tipo === 'temas') campoTexto = `${temasTexto} ${l.titulo} ${l.coleccion} ${l.resumen}`;
         else if (tipo === 'inventario') campoTexto = l.inventario;
-        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${l.editorial} ${l.coleccion}`;
+        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${l.editorial} ${l.coleccion} ${l.resumen}`;
 
-        const coincideBusqueda = !q || normalizar(campoTexto).includes(q);
-        const coincideTema = !t || normalizar(l.temas).includes(t);
+        const textoNorm = normalizar(campoTexto);
+        const coincideBusqueda = !q || (
+          tipo === 'inventario'
+            ? textoNorm.includes(q)
+            : palabras.every(p => textoNorm.includes(p))
+        );
+
+        const coincideTema = !t ||
+          normalizar(temasTexto).includes(t) ||
+          normalizar(`${l.titulo} ${l.coleccion} ${l.resumen}`).includes(t);
+
         return coincideBusqueda && coincideTema;
       });
-      mostrarLibros(res);
+
+      paginaActual = 1;
+      actualizarBotonLimpiar();
+      renderizarPagina();
     }
 
-    fetch('libros.csv')
-      .then(r => r.text())
+    function limpiarFiltros() {
+      document.getElementById('tipoBusqueda').value = 'todo';
+      document.getElementById('buscador').value = '';
+      document.getElementById('filtroTema').value = '';
+      filtrar();
+    }
+
+    fetch('libros.csv', { cache: 'no-cache' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
       .then(txt => {
         libros = parsearCSV(txt);
-        const setTemas = new Set();
-        libros.forEach(l => (l.temas || '').split(',').forEach(t => { if (t.trim()) setTemas.add(t.trim()); }));
+        resultadosActuales = libros;
+        const mapaTemas = new Map();
+        libros.forEach(l => obtenerTemasValidos(l).forEach(t => {
+          const clave = normalizar(t);
+          if (!mapaTemas.has(clave)) mapaTemas.set(clave, t);
+        }));
         const sel = document.getElementById('filtroTema');
-        [...setTemas].sort().forEach(t => {
+        [...mapaTemas.values()].sort((a, b) => a.localeCompare(b, 'es')).forEach(t => {
           const opt = document.createElement('option');
           opt.value = t; opt.textContent = t; sel.appendChild(opt);
         });
-        mostrarLibros(libros);
+        renderizarPagina();
       })
-      .catch(() => { document.getElementById('contador').textContent = 'No se encontró libros.csv.'; });
+      .catch(() => { document.getElementById('contador').textContent = 'No se pudo cargar libros.csv.'; });
 
     document.getElementById('btnBuscar').addEventListener('click', filtrar);
+    document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
     document.getElementById('buscador').addEventListener('input', filtrar);
     document.getElementById('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') filtrar(); });
     document.getElementById('tipoBusqueda').addEventListener('change', filtrar);
