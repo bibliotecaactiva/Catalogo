@@ -585,11 +585,23 @@
         fuentes.push(`portadas/${isbnArchivo}.jpg`);
         fuentes.push(`portadas/${isbnArchivo}.jpeg`);
         fuentes.push(`portadas/${isbnArchivo}.png`);
+        const isbnArchivoMin = isbnArchivo.toLowerCase();
+        if (isbnArchivoMin !== isbnArchivo) {
+          fuentes.push(`portadas/${isbnArchivoMin}.jpg`);
+          fuentes.push(`portadas/${isbnArchivoMin}.jpeg`);
+          fuentes.push(`portadas/${isbnArchivoMin}.png`);
+        }
       }
       if (isbnApi && isbnApi !== isbnArchivo) {
         fuentes.push(`portadas/${isbnApi}.jpg`);
         fuentes.push(`portadas/${isbnApi}.jpeg`);
         fuentes.push(`portadas/${isbnApi}.png`);
+        const isbnApiMin = isbnApi.toLowerCase();
+        if (isbnApiMin !== isbnApi) {
+          fuentes.push(`portadas/${isbnApiMin}.jpg`);
+          fuentes.push(`portadas/${isbnApiMin}.jpeg`);
+          fuentes.push(`portadas/${isbnApiMin}.png`);
+        }
       }
       if (isbnApi && (isbnApi.length === 10 || isbnApi.length === 13)) {
         fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbnApi}-L.jpg?default=false`);
@@ -739,9 +751,9 @@
             </div>
             <button class="btn-ficha">Ver ficha completa</button>
           </div>`;
-        cargarPortada(card.querySelector('.portada'), libro);
         card.addEventListener('click', () => abrirFicha(libro));
         grilla.appendChild(card);
+        cargarPortada(card.querySelector('.portada'), libro);
       });
 
       pintarPaginacion(document.getElementById('paginacionSuperior'), totalPaginas);
