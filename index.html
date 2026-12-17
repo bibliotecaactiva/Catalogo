@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -259,10 +259,220 @@
     <div class="header-inner">
       <div class="identidad-colegio">
         <div class="logo-colegio-wrap">
-          <img src="logo-colegio.jpg" alt="Escudo Colegio Merceditas de San Martín de CE.S.A.P.">
+          <img src="logo-colegio.jpg" alt="Escudo Colegio Merceditas de San Martín de CE.S.A.P." onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo-colegio.jpeg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='logo-colegio.png';}">
         </div>
         <div class="titulos-colegio">
           <h1>Colegio Merceditas de San Martín de CE.S.A.P.</h1>
           <div class="subtitulo-biblio">
-            <img src="logo-biblioteca.jpg" alt="Logo Biblioteca Activa">
-            <span>Biblioteca Activa — Cat
+            <img src="logo-biblioteca.jpg" alt="Logo Biblioteca Activa" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo-biblioteca.jpeg';}else if(this.dataset.f==1){this.dataset.f=2;this.src='logo-biblioteca.png';}">
+            <span>Biblioteca Activa — Catálogo en línea</span>
+          </div>
+        </div>
+      </div>
+      <a class="btn-contacto" href="mailto:bibliotecaactivacesap@gmail.com?subject=Consulta%20Cat%C3%A1logo%20Biblioteca%20Activa">
+        Contacto
+      </a>
+    </div>
+  </header>
+
+  <div class="controles">
+    <select id="tipoBusqueda" aria-label="Buscar por">
+      <option value="todo">Buscar en: Todo</option>
+      <option value="titulo">Título del libro</option>
+      <option value="autor">Autor</option>
+      <option value="temas">Materia / Tema</option>
+      <option value="inventario">N° de Inventario</option>
+    </select>
+    <input type="text" id="buscador" placeholder="Escribí título, autor, materia o N° de inventario...">
+    <button type="button" class="btn-buscar" id="btnBuscar">Buscar</button>
+    <select id="filtroTema" aria-label="Filtrar por materia">
+      <option value="">Todas las materias</option>
+    </select>
+  </div>
+
+  <div class="contador" id="contador">Cargando catálogo...</div>
+  <main class="grilla" id="grilla"></main>
+
+  <div class="modal-fondo" id="modalFondo">
+    <div class="modal">
+      <button class="cerrar" id="btnCerrar">&times;</button>
+      <h2 id="modalTitulo"></h2>
+      <table class="ficha-tabla" id="modalTabla"></table>
+    </div>
+  </div>
+
+  <footer>
+    Biblioteca Activa · Colegio Merceditas de San Martín de CE.S.A.P. ·
+    <a href="mailto:bibliotecaactivacesap@gmail.com">bibliotecaactivacesap@gmail.com</a>
+  </footer>
+
+  <script>
+    let libros = [];
+
+    function normalizar(texto) {
+      return (texto || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escaparHTML(texto) {
+      return (texto || '').toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function parsearCSV(texto) {
+      const lineas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+      if (lineas.length < 2) return [];
+      const sep = lineas[0].includes(';') ? ';' : ',';
+      const cols = lineas[0].split(sep).map(h => h.trim().toLowerCase());
+      return lineas.slice(1).map(linea => {
+        const vals = []; let cur = '', comillas = false;
+        for (let ch of linea) {
+          if (ch === '"') comillas = !comillas;
+          else if (ch === sep && !comillas) { vals.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        vals.push(cur.trim());
+        const obj = {};
+        cols.forEach((c, i) => obj[c] = vals[i] || '');
+        return obj;
+      }).filter(l => l.titulo);
+    }
+
+    function portadaGen(t, a) {
+      return `<div class="portada-gen"><strong>${escaparHTML(t)}</strong><span>${escaparHTML(a)}</span></div>`;
+    }
+
+    function cargarPortada(contenedor, libro) {
+      const fuentes = [];
+      const inv = (libro.inventario || '').split(',')[0].replace(/[^a-zA-Z0-9_-]/g, '').trim();
+      const isbn = (libro.isbn || '').replace(/[^0-9Xx]/g, '').trim();
+
+      if (libro.portada) fuentes.push(libro.portada.trim());
+      if (inv) {
+        fuentes.push(`portadas/${inv}.jpg`);
+        fuentes.push(`portadas/${inv}.png`);
+      }
+      if (isbn) {
+        fuentes.push(`portadas/${isbn}.jpg`);
+        fuentes.push(`portadas/${isbn}.png`);
+        fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`);
+      }
+
+      if (!fuentes.length) {
+        contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+        return;
+      }
+
+      let idx = 0;
+      const img = document.createElement('img');
+      img.alt = `Tapa de ${libro.titulo}`;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        idx++;
+        if (idx < fuentes.length) img.src = fuentes[idx];
+        else contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
+      };
+      img.src = fuentes[0];
+      contenedor.appendChild(img);
+    }
+
+    function abrirFicha(libro) {
+      document.getElementById('modalTitulo').textContent = libro.titulo;
+      const campos = [
+        ['Autor/es', libro.autor],
+        ['Editorial', libro.editorial],
+        ['Lugar de publicación', libro.lugar],
+        ['Año', libro.anio],
+        ['Descripción física', libro.paginas],
+        ['Colección / Serie', libro.coleccion],
+        ['Materias / Temas', libro.temas],
+        ['Resumen / Notas', libro.resumen],
+        ['Ubicación (Estante)', libro.ubicacion],
+        ['N° de Inventario', libro.inventario],
+        ['ISBN', libro.isbn]
+      ];
+      document.getElementById('modalTabla').innerHTML = campos
+        .filter(([, val]) => val)
+        .map(([k, val]) => `<tr><th>${escaparHTML(k)}</th><td>${escaparHTML(val)}</td></tr>`).join('');
+      document.getElementById('modalFondo').classList.add('activo');
+    }
+
+    function mostrarLibros(lista) {
+      const grilla = document.getElementById('grilla');
+      const extra = lista.length > 120 ? ' (se muestran los primeros 120; usá el buscador para afinar)' : '';
+      document.getElementById('contador').textContent = `Mostrando ${lista.length} ${lista.length === 1 ? 'libro' : 'libros'}${extra}`;
+      grilla.innerHTML = '';
+
+      if (!lista.length) {
+        grilla.innerHTML = '<p style="grid-column: 1/-1; color: #5c6773;">No se encontraron libros con ese criterio de búsqueda.</p>';
+        return;
+      }
+
+      lista.slice(0, 120).forEach(libro => {
+        const primerTema = (libro.temas || '').split(',')[0].trim();
+        const card = document.createElement('article');
+        card.className = 'tarjeta';
+        card.innerHTML = `
+          <div class="portada"></div>
+          <div class="info">
+            <div class="titulo">${escaparHTML(libro.titulo)}</div>
+            <div class="autor">${escaparHTML(libro.autor || 'Autor no especificado')}</div>
+            <div class="etiquetas">
+              ${primerTema ? `<span class="badge">${escaparHTML(primerTema)}</span>` : ''}
+              ${libro.ubicacion ? `<span class="badge ubicacion">${escaparHTML(libro.ubicacion)}</span>` : ''}
+            </div>
+            <button class="btn-ficha">Ver ficha completa</button>
+          </div>`;
+        cargarPortada(card.querySelector('.portada'), libro);
+        card.addEventListener('click', () => abrirFicha(libro));
+        grilla.appendChild(card);
+      });
+    }
+
+    function filtrar() {
+      const q = normalizar(document.getElementById('buscador').value.trim());
+      const tipo = document.getElementById('tipoBusqueda').value;
+      const t = normalizar(document.getElementById('filtroTema').value);
+
+      const res = libros.filter(l => {
+        let campoTexto = '';
+        if (tipo === 'titulo') campoTexto = l.titulo;
+        else if (tipo === 'autor') campoTexto = l.autor;
+        else if (tipo === 'temas') campoTexto = l.temas;
+        else if (tipo === 'inventario') campoTexto = l.inventario;
+        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${l.editorial} ${l.coleccion}`;
+
+        const coincideBusqueda = !q || normalizar(campoTexto).includes(q);
+        const coincideTema = !t || normalizar(l.temas).includes(t);
+        return coincideBusqueda && coincideTema;
+      });
+      mostrarLibros(res);
+    }
+
+    fetch('libros.csv')
+      .then(r => r.text())
+      .then(txt => {
+        libros = parsearCSV(txt);
+        const setTemas = new Set();
+        libros.forEach(l => (l.temas || '').split(',').forEach(t => { if (t.trim()) setTemas.add(t.trim()); }));
+        const sel = document.getElementById('filtroTema');
+        [...setTemas].sort().forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t; opt.textContent = t; sel.appendChild(opt);
+        });
+        mostrarLibros(libros);
+      })
+      .catch(() => { document.getElementById('contador').textContent = 'No se encontró libros.csv.'; });
+
+    document.getElementById('btnBuscar').addEventListener('click', filtrar);
+    document.getElementById('buscador').addEventListener('input', filtrar);
+    document.getElementById('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') filtrar(); });
+    document.getElementById('tipoBusqueda').addEventListener('change', filtrar);
+    document.getElementById('filtroTema').addEventListener('change', filtrar);
+    document.getElementById('btnCerrar').addEventListener('click', () => document.getElementById('modalFondo').classList.remove('activo'));
+    document.getElementById('modalFondo').addEventListener('click', e => { if (e.target.id === 'modalFondo') e.target.classList.remove('activo'); });
+  </script>
+</body>
+</html>
