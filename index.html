@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Biblioteca Activa - Colegio Merceditas de San Martín de CESAP</title>
+  <link rel="icon" type="image/jpeg" href="logo-biblioteca.jpeg">
+  <link rel="apple-touch-icon" href="logo-colegio.jpeg">
+  <meta name="description" content="Catálogo público en línea de Biblioteca Activa — Colegio Merceditas de San Martín de CE.S.A.P. Buscá libros por título, autor, temática, N° de inventario o ISBN.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Biblioteca Activa — Catálogo en línea">
+  <meta property="og:description" content="Consultá el catálogo de libros del Colegio Merceditas de San Martín de CE.S.A.P. desde tu celular o computadora.">
+  <meta property="og:url" content="https://bibliotecaactiva.github.io/Catalogo/">
+  <meta property="og:image" content="https://bibliotecaactiva.github.io/Catalogo/logo-colegio.jpeg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Biblioteca Activa — Catálogo en línea">
+  <meta name="twitter:description" content="Consultá el catálogo de libros del Colegio Merceditas de San Martín de CE.S.A.P.">
+  <meta name="twitter:image" content="https://bibliotecaactiva.github.io/Catalogo/logo-colegio.jpeg">
   <style>
     :root {
       --azul-colegio: #3f5975;
@@ -15,13 +27,20 @@
       --fondo: #f4f6f8;
       --texto: #1f2937;
       --gris: #5c6773;
+      --borde: #cbd5e1;
+      --superficie: #ffffff;
     }
+    html { font-size: 100%; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Verdana, Geneva, Tahoma, sans-serif;
       background: var(--fondo);
       color: var(--texto);
       line-height: 1.5;
+    }
+    :focus-visible {
+      outline: 3px solid var(--dorado);
+      outline-offset: 2px;
     }
 
     /* Encabezado institucional */
@@ -114,33 +133,40 @@
     /* Buscador y filtros */
     .controles {
       max-width: 1100px;
-      margin: -1.5rem auto 1.2rem;
+      margin: -1.5rem auto 0.9rem;
       padding: 1rem;
-      background: white;
+      background: var(--superficie);
       border-radius: 10px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
       display: flex;
-      gap: 0.7rem;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .controles-fila {
+      display: flex;
+      gap: 0.65rem;
       flex-wrap: wrap;
       align-items: stretch;
     }
     .controles input, .controles select {
-      padding: 0.7rem;
-      border: 1px solid #cbd5e1;
+      padding: 0.68rem 0.75rem;
+      border: 1px solid var(--borde);
       border-radius: 6px;
       font-family: inherit;
       font-size: 0.88rem;
-      background: white;
+      background: var(--superficie);
+      color: var(--texto);
     }
-    .controles #tipoBusqueda { flex: 1.1; min-width: 185px; }
-    .controles #buscador { flex: 2.2; min-width: 210px; }
-    .controles #filtroTema { flex: 1.2; min-width: 180px; max-width: 100%; }
+    .controles #tipoBusqueda { flex: 1.05; min-width: 190px; }
+    .controles #buscador { flex: 2.5; min-width: 220px; }
+    .controles #filtroTema { flex: 1.5; min-width: 210px; max-width: 100%; }
+    .controles #ordenarPor { flex: 1; min-width: 210px; }
     .btn-buscar {
       background: var(--azul-colegio);
       color: white;
       border: none;
       border-radius: 6px;
-      padding: 0.7rem 1.3rem;
+      padding: 0.68rem 1.35rem;
       font-family: inherit;
       font-size: 0.9rem;
       font-weight: bold;
@@ -149,9 +175,10 @@
     }
     .btn-buscar:hover { background: var(--azul-oscuro); }
 
-    .barra-info {
+    /* Barra de utilidades y accesibilidad */
+    .barra-utilidades {
       max-width: 1100px;
-      margin: 0 auto 1rem;
+      margin: 0 auto 0.8rem;
       padding: 0 1rem;
       display: flex;
       flex-wrap: wrap;
@@ -159,698 +186,103 @@
       justify-content: space-between;
       gap: 0.6rem;
     }
-    .contador {
-      font-size: 0.85rem;
-      color: var(--gris);
-    }
-    .btn-limpiar {
-      display: none;
-      background: none;
-      border: 1px solid #cbd5e1;
-      color: var(--azul-oscuro);
-      border-radius: 6px;
-      padding: 0.3rem 0.7rem;
-      font-family: inherit;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .btn-limpiar:hover { background: #e2e8f0; }
-    .btn-limpiar.visible { display: inline-block; }
-
-    /* Paginación */
-    .paginacion {
-      max-width: 1100px;
-      margin: 0 auto 2rem;
-      padding: 0 1rem;
+    .grupo-util {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
-    .paginacion.superior { margin: 0 auto 1.2rem; }
-    .paginacion button {
-      min-width: 36px;
-      height: 36px;
-      padding: 0 0.7rem;
-      border: 1px solid #cbd5e1;
-      background: white;
+    .btn-util {
+      background: var(--superficie);
       color: var(--azul-oscuro);
+      border: 1px solid var(--borde);
       border-radius: 6px;
+      padding: 0.36rem 0.72rem;
       font-family: inherit;
-      font-size: 0.83rem;
+      font-size: 0.78rem;
       font-weight: bold;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .paginacion button:hover:not(:disabled):not(.activa) {
+    .btn-util:hover {
       background: #e2e8f0;
       border-color: var(--azul-colegio);
     }
-    .paginacion button.activa {
+    .btn-util[aria-pressed="true"],
+    .btn-util[aria-expanded="true"] {
       background: var(--azul-colegio);
       color: white;
       border-color: var(--azul-colegio);
     }
-    .paginacion button:disabled {
-      opacity: 0.45;
-      cursor: default;
+    .btn-sorprendeme {
+      background: var(--dorado-claro);
+      color: #6b520f;
+      border-color: #d9bf6a;
     }
-    .paginacion .puntos {
-      padding: 0 0.3rem;
+    .btn-sorprendeme:hover {
+      background: #faeec4;
+      border-color: var(--dorado);
+    }
+    .etiqueta-acc {
+      font-size: 0.76rem;
       color: var(--gris);
+      margin-right: 0.15rem;
+    }
+
+    /* Panel desplegable ¿Cómo pedir un libro? */
+    .panel-guia {
+      max-width: 1068px;
+      margin: 0 auto 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-left: 5px solid var(--dorado);
+      border-radius: 8px;
       font-size: 0.85rem;
     }
-
-    /* Grilla de libros */
-    .grilla {
-      max-width: 1100px;
-      margin: 0 auto 2rem;
-      padding: 0 1rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1.4rem;
+    .panel-guia[hidden] { display: none; }
+    .panel-guia h2 {
+      font-size: 0.96rem;
+      color: var(--azul-oscuro);
+      margin-bottom: 0.45rem;
     }
-    .tarjeta {
-      background: white;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border-top: 3px solid transparent;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+    .panel-guia ol {
+      padding-left: 1.25rem;
+      margin-bottom: 0.5rem;
     }
-    .tarjeta:hover {
-      transform: translateY(-4px);
-      border-top-color: var(--dorado);
-    }
-    .portada {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      background: #eef2f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .portada img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 0.45rem;
-    }
-    .portada-gen {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(145deg, var(--azul-oscuro), var(--azul-colegio));
-      color: white;
-      padding: 1.1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      text-align: center;
-      border-bottom: 4px solid var(--dorado);
-    }
-    .portada-gen strong { font-size: 0.9rem; margin-bottom: 0.45rem; }
-    .portada-gen span { font-size: 0.78rem; color: #e2e8f0; }
-    .info { padding: 0.95rem; display: flex; flex-direction: column; flex-grow: 1; }
-    .titulo { font-size: 0.92rem; font-weight: bold; color: var(--azul-oscuro); margin-bottom: 0.25rem; }
-    .autor { font-size: 0.8rem; color: var(--gris); margin-bottom: 0.3rem; }
-    .isbn-card { font-size: 0.72rem; color: #475569; margin-bottom: 0.65rem; word-break: break-word; }
-    .etiquetas { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .badge { font-size: 0.72rem; padding: 0.22rem 0.5rem; border-radius: 4px; background: var(--verde-claro); color: var(--verde-biblio); font-weight: bold; }
-    .ubicacion { background: var(--dorado-claro); color: #8a6a18; }
-    .btn-ficha {
-      margin-top: 0.75rem;
-      padding: 0.48rem;
-      background: var(--azul-colegio);
-      color: white;
-      border: none;
-      border-radius: 5px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .btn-ficha:hover { background: var(--azul-oscuro); }
-
-    /* Modal ficha completa */
-    .modal-fondo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
-    .modal-fondo.activo { display: flex; }
-    .modal { background: white; max-width: 650px; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 10px; padding: 1.5rem; position: relative; border-top: 5px solid var(--dorado); }
-    .cerrar { position: absolute; top: 0.8rem; right: 1rem; font-size: 1.5rem; border: none; background: none; cursor: pointer; color: var(--gris); }
-    .modal h2 { color: var(--azul-oscuro); font-size: 1.15rem; margin-bottom: 1rem; padding-right: 1.5rem; }
-    .ficha-tabla { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    .ficha-tabla th { text-align: left; width: 34%; padding: 0.48rem; color: var(--gris); border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-    .ficha-tabla td { padding: 0.48rem; border-bottom: 1px solid #e5e7eb; }
-
-    footer {
-      text-align: center;
-      padding: 1.5rem 1rem;
+    .panel-guia li { margin-bottom: 0.25rem; }
+    .panel-guia p {
       font-size: 0.8rem;
       color: var(--gris);
-      border-top: 1px solid #e2e8f0;
-      background: white;
-    }
-    footer a { color: var(--azul-colegio); font-weight: bold; text-decoration: none; }
-    footer .creditos {
-      margin-top: 0.35rem;
-      font-size: 0.76rem;
-      color: #6b7280;
     }
 
-    @media (max-width: 650px) {
-      .header-inner { justify-content: center; text-align: center; }
-      .identidad-colegio { flex-direction: column; }
-      .titulos-colegio h1 { font-size: 1.2rem; }
-      .btn-buscar { width: 100%; }
-      .grilla { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem; }
+    /* Destacados / Recomendados del mes */
+    .seccion-destacados {
+      max-width: 1100px;
+      margin: 0 auto 1.2rem;
+      padding: 0 1rem;
     }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="identidad-colegio">
-        <div class="logo-colegio-wrap">
-          <img src="logo-colegio.jpeg" alt="Escudo Colegio Merceditas de San Martín de CE.S.A.P.">
-        </div>
-        <div class="titulos-colegio">
-          <h1>Colegio Merceditas de San Martín de CE.S.A.P.</h1>
-          <div class="subtitulo-biblio">
-            <img src="logo-biblioteca.jpeg" alt="Logo Biblioteca Activa">
-            <span>Biblioteca Activa — Catálogo en línea</span>
-          </div>
-        </div>
-      </div>
-      <a class="btn-contacto" href="mailto:bibliotecaactivacesap@gmail.com?subject=Consulta%20Cat%C3%A1logo%20Biblioteca%20Activa">
-        Contacto
-      </a>
-    </div>
-  </header>
-
-  <div class="controles" id="barraControles">
-    <select id="tipoBusqueda" aria-label="Buscar por">
-      <option value="todo">Buscar en: Todo</option>
-      <option value="temas">Temática (materia, título, resumen)</option>
-      <option value="titulo">Título del libro</option>
-      <option value="autor">Autor</option>
-      <option value="inventario">N° de Inventario</option>
-      <option value="isbn">ISBN</option>
-    </select>
-    <input type="text" id="buscador" placeholder="Escribí título, autor, temática, inventario o ISBN...">
-    <button type="button" class="btn-buscar" id="btnBuscar">Buscar</button>
-    <select id="filtroTema" aria-label="Filtrar por temática">
-      <option value="">Todas las temáticas</option>
-    </select>
-  </div>
-
-  <div class="barra-info">
-    <div class="contador" id="contador">Cargando catálogo...</div>
-    <button type="button" class="btn-limpiar" id="btnLimpiar">Limpiar filtros</button>
-  </div>
-
-  <nav class="paginacion superior" id="paginacionSuperior" aria-label="Paginación superior"></nav>
-  <main class="grilla" id="grilla"></main>
-  <nav class="paginacion" id="paginacionInferior" aria-label="Paginación inferior"></nav>
-
-  <div class="modal-fondo" id="modalFondo">
-    <div class="modal">
-      <button class="cerrar" id="btnCerrar">&times;</button>
-      <h2 id="modalTitulo"></h2>
-      <table class="ficha-tabla" id="modalTabla"></table>
-    </div>
-  </div>
-
-  <footer>
-    <div>
-      Biblioteca Activa · Colegio Merceditas de San Martín de CE.S.A.P. ·
-      <a href="mailto:bibliotecaactivacesap@gmail.com">bibliotecaactivacesap@gmail.com</a>
-    </div>
-    <div class="creditos">Sitio diseñado por Bibl. María A. Begueri, en colaboración con el programador Mario A. Begueri</div>
-  </footer>
-
-  <script>
-    const POR_PAGINA = 24;
-    let libros = [];
-    let resultadosActuales = [];
-    let paginaActual = 1;
-
-    const colaGoogle = [];
-    let procesandoGoogle = false;
-    let googleBloqueadoHasta = 0;
-
-    function normalizar(texto) {
-      return (texto || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    .seccion-destacados[hidden] { display: none; }
+    .destacados-caja {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-top: 4px solid var(--dorado);
+      border-radius: 10px;
+      padding: 0.95rem 1rem 1.05rem;
     }
-
-    function escaparHTML(texto) {
-      return (texto || '').toString()
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    .destacados-titulo {
+      font-size: 0.95rem;
+      color: var(--azul-oscuro);
+      margin-bottom: 0.75rem;
     }
-
-    function obtenerISBN(libro) {
-      return (libro.isbn || '').toString().trim().replace(/[,;:\s]+$/, '');
+    .grilla-dest {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.9rem;
     }
-
-    function extraerCodigoISBN(texto) {
-      const limpio = (texto || '').toString().toUpperCase().replace(/[^0-9X]/g, '');
-      const match13 = limpio.match(/97[89]\d{10}/);
-      if (match13) return match13[0];
-      const match10 = limpio.match(/\d{9}[\dX]/);
-      if (match10) return match10[0];
-      return '';
-    }
-
-    function esTemaValido(texto) {
-      const t = (texto || '').toString().trim();
-      if (t.length < 3) return false;
-      // Descarta restos de indicadores/separadores MARC o ISIS (#, ^)
-      if (/[#^]/.test(t) || t.includes('\x1F')) return false;
-      // Exige al menos 3 letras (filtra #4, 006596, 1810-1817, 126 p, 242 p., ISBNs)
-      const letras = t.match(/[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]/g) || [];
-      if (letras.length < 3) return false;
-      // Descarta extensión física / páginas / volúmenes / tomos
-      if (/^\d+[\d\s,.-]*(p|pp|p[aá]g|p[aá]gs|p[aá]gina|p[aá]ginas|h|hs|hojas?|vol|vols|volumen|vol[uú]menes|tomo|tomos|ej|ejem|ejemplar|ejemplares|cm)\.?$/i.test(t)) return false;
-      if (/(?:^|\s)\d+\s*(?:p\.|pp\.|p[aá]g\.?|p[aá]gs\.?|p[aá]ginas?)(?:\s|$|[,;:])/i.test(t)) return false;
-      // Descarta menciones de edición y reimpresión (ej: 1ª ed., 2° reimp.)
-      if (/^\d+.*\b(?:ed|edici[oó]n|reimp|reimpresi[oó]n)(?:\.|\s|$|[,;:])/i.test(t)) return false;
-      // Descarta ISBN
-      if (/\b(?:97[89][-\s]?)?\d{1,5}[-\s]\d{1,7}[-\s]\d{1,7}[-\s][\dXx]\b/.test(t)) return false;
-      if (/^isbn\b/i.test(t)) return false;
-      return true;
-    }
-
-    function obtenerTemasValidos(libro) {
-      return (libro.temas || '')
-        .split(',')
-        .map(t => t.trim().replace(/^[.,;:\s]+|[.,;:\s]+$/g, ''))
-        .filter(esTemaValido);
-    }
-
-    function parsearCSV(texto) {
-      const lineas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
-      if (lineas.length < 2) return [];
-      const sep = lineas[0].includes(';') ? ';' : ',';
-      const cols = lineas[0].split(sep).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
-      return lineas.slice(1).map(linea => {
-        const vals = []; let cur = '', comillas = false;
-        for (let i = 0; i < linea.length; i++) {
-          const ch = linea[i];
-          if (ch === '"') {
-            if (comillas && linea[i + 1] === '"') { cur += '"'; i++; }
-            else comillas = !comillas;
-          } else if (ch === sep && !comillas) {
-            vals.push(cur.trim()); cur = '';
-          } else cur += ch;
-        }
-        vals.push(cur.trim());
-        const obj = {};
-        cols.forEach((c, i) => obj[c] = vals[i] || '');
-        return obj;
-      }).filter(l => l.titulo);
-    }
-
-    function portadaGen(t, a) {
-      return `<div class="portada-gen"><strong>${escaparHTML(t)}</strong><span>${escaparHTML(a)}</span></div>`;
-    }
-
-    function leerCacheGoogle(isbn) {
-      try {
-        return sessionStorage.getItem('gb_cover_' + isbn);
-      } catch {
-        return null;
-      }
-    }
-
-    function guardarCacheGoogle(isbn, valor) {
-      try {
-        sessionStorage.setItem('gb_cover_' + isbn, valor);
-      } catch {}
-    }
-
-    function mostrarImgSiCarga(contenedor, url, titulo, onFail) {
-      const img = new Image();
-      img.alt = `Tapa de ${titulo}`;
-      img.onload = () => {
-        if (!contenedor.isConnected) return;
-        if (img.naturalWidth < 20 || img.naturalHeight < 20) {
-          if (onFail) onFail();
-          return;
-        }
-        contenedor.innerHTML = '';
-        contenedor.appendChild(img);
-      };
-      img.onerror = () => {
-        if (onFail) onFail();
-      };
-      img.src = url;
-    }
-
-    function procesarColaGoogle() {
-      if (procesandoGoogle || !colaGoogle.length) return;
-      if (Date.now() < googleBloqueadoHasta) {
-        colaGoogle.length = 0;
-        return;
-      }
-      procesandoGoogle = true;
-      const tarea = colaGoogle.shift();
-
-      if (!tarea.contenedor.isConnected) {
-        procesandoGoogle = false;
-        procesarColaGoogle();
-        return;
-      }
-
-      const enCache = leerCacheGoogle(tarea.isbn);
-      if (enCache !== null) {
-        if (enCache !== 'NONE') mostrarImgSiCarga(tarea.contenedor, enCache, tarea.titulo);
-        procesandoGoogle = false;
-        procesarColaGoogle();
-        return;
-      }
-
-      fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(tarea.isbn)}&fields=items(volumeInfo/imageLinks)`)
-        .then(r => {
-          if (r.status === 429) {
-            googleBloqueadoHasta = Date.now() + 60000;
-            throw new Error('rate-limit');
-          }
-          if (!r.ok) throw new Error('http-' + r.status);
-          return r.json();
-        })
-        .then(data => {
-          const links = data && data.items && data.items[0] && data.items[0].volumeInfo && data.items[0].volumeInfo.imageLinks;
-          let url = links ? (links.thumbnail || links.smallThumbnail || '') : '';
-          if (url) {
-            url = url.replace(/^http:\/\//i, 'https://').replace('&edge=curl', '');
-            guardarCacheGoogle(tarea.isbn, url);
-            if (tarea.contenedor.isConnected) {
-              mostrarImgSiCarga(tarea.contenedor, url, tarea.titulo);
-            }
-          } else {
-            guardarCacheGoogle(tarea.isbn, 'NONE');
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          setTimeout(() => {
-            procesandoGoogle = false;
-            procesarColaGoogle();
-          }, 220);
-        });
-    }
-
-    function cargarPortada(contenedor, libro) {
-      // Muestra la portada institucional mientras busca la tapa real
-      contenedor.innerHTML = portadaGen(libro.titulo, libro.autor || '');
-
-      const fuentes = [];
-      const inv = (libro.inventario || '').split(',')[0].replace(/[^a-zA-Z0-9_-]/g, '').trim();
-      const isbnRaw = obtenerISBN(libro);
-      const isbnArchivo = isbnRaw.replace(/[^0-9Xx]/g, '').trim();
-      const isbnApi = extraerCodigoISBN(isbnRaw);
-
-      if (libro.portada) fuentes.push(libro.portada.trim());
-      if (inv) {
-        fuentes.push(`portadas/${inv}.jpg`);
-        fuentes.push(`portadas/${inv}.jpeg`);
-        fuentes.push(`portadas/${inv}.png`);
-      }
-      if (isbnArchivo) {
-        fuentes.push(`portadas/${isbnArchivo}.jpg`);
-        fuentes.push(`portadas/${isbnArchivo}.jpeg`);
-        fuentes.push(`portadas/${isbnArchivo}.png`);
-        const isbnArchivoMin = isbnArchivo.toLowerCase();
-        if (isbnArchivoMin !== isbnArchivo) {
-          fuentes.push(`portadas/${isbnArchivoMin}.jpg`);
-          fuentes.push(`portadas/${isbnArchivoMin}.jpeg`);
-          fuentes.push(`portadas/${isbnArchivoMin}.png`);
-        }
-      }
-      if (isbnApi && isbnApi !== isbnArchivo) {
-        fuentes.push(`portadas/${isbnApi}.jpg`);
-        fuentes.push(`portadas/${isbnApi}.jpeg`);
-        fuentes.push(`portadas/${isbnApi}.png`);
-        const isbnApiMin = isbnApi.toLowerCase();
-        if (isbnApiMin !== isbnApi) {
-          fuentes.push(`portadas/${isbnApiMin}.jpg`);
-          fuentes.push(`portadas/${isbnApiMin}.jpeg`);
-          fuentes.push(`portadas/${isbnApiMin}.png`);
-        }
-      }
-      if (isbnApi && (isbnApi.length === 10 || isbnApi.length === 13)) {
-        fuentes.push(`https://covers.openlibrary.org/b/isbn/${isbnApi}-L.jpg?default=false`);
-      }
-
-      const fuentesUnicas = [...new Set(fuentes)];
-
-      function intentarGoogle() {
-        if (!contenedor.isConnected) return;
-        if (!isbnApi || (isbnApi.length !== 10 && isbnApi.length !== 13)) return;
-        colaGoogle.push({ contenedor, isbn: isbnApi, titulo: libro.titulo });
-        procesarColaGoogle();
-      }
-
-      if (!fuentesUnicas.length) {
-        intentarGoogle();
-        return;
-      }
-
-      let idx = 0;
-      function probarSiguiente() {
-        if (!contenedor.isConnected) return;
-        if (idx >= fuentesUnicas.length) {
-          intentarGoogle();
-          return;
-        }
-        const url = fuentesUnicas[idx++];
-        mostrarImgSiCarga(contenedor, url, libro.titulo, probarSiguiente);
-      }
-      probarSiguiente();
-    }
-
-    function abrirFicha(libro) {
-      document.getElementById('modalTitulo').textContent = libro.titulo;
-      const campos = [
-        ['Autor/es', libro.autor],
-        ['Editorial', libro.editorial],
-        ['Lugar de publicación', libro.lugar],
-        ['Año', libro['año'] || libro.anio],
-        ['Descripción física', libro.paginas],
-        ['Colección / Serie', libro.coleccion],
-        ['Materias / Temas', obtenerTemasValidos(libro).join(', ')],
-        ['Resumen / Notas', libro.resumen],
-        ['Ubicación (Estante)', libro.ubicacion],
-        ['N° de Inventario', libro.inventario],
-        ['ISBN', obtenerISBN(libro)]
-      ];
-      document.getElementById('modalTabla').innerHTML = campos
-        .filter(([, val]) => val)
-        .map(([k, val]) => `<tr><th>${escaparHTML(k)}</th><td>${escaparHTML(val)}</td></tr>`).join('');
-      document.getElementById('modalFondo').classList.add('activo');
-    }
-
-    function generarPaginas(actual, total) {
-      if (total <= 7) {
-        return Array.from({ length: total }, (_, i) => i + 1);
-      }
-      const paginas = [1];
-      let inicio = Math.max(2, actual - 1);
-      let fin = Math.min(total - 1, actual + 1);
-      if (actual <= 3) fin = 4;
-      if (actual >= total - 2) inicio = total - 3;
-      if (inicio > 2) paginas.push('...');
-      for (let i = inicio; i <= fin; i++) paginas.push(i);
-      if (fin < total - 1) paginas.push('...');
-      paginas.push(total);
-      return paginas;
-    }
-
-    function irAPagina(num) {
-      paginaActual = num;
-      renderizarPagina();
-      const barra = document.getElementById('barraControles');
-      if (barra) window.scrollTo({ top: Math.max(0, barra.offsetTop - 12), behavior: 'smooth' });
-    }
-
-    function pintarPaginacion(contenedor, totalPaginas) {
-      contenedor.innerHTML = '';
-      if (totalPaginas <= 1) return;
-
-      const btnAnt = document.createElement('button');
-      btnAnt.type = 'button';
-      btnAnt.textContent = 'Anterior';
-      btnAnt.disabled = paginaActual <= 1;
-      btnAnt.addEventListener('click', () => irAPagina(paginaActual - 1));
-      contenedor.appendChild(btnAnt);
-
-      generarPaginas(paginaActual, totalPaginas).forEach(item => {
-        if (item === '...') {
-          const span = document.createElement('span');
-          span.className = 'puntos';
-          span.textContent = '…';
-          contenedor.appendChild(span);
-        } else {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = item;
-          if (item === paginaActual) btn.className = 'activa';
-          btn.addEventListener('click', () => irAPagina(item));
-          contenedor.appendChild(btn);
-        }
-      });
-
-      const btnSig = document.createElement('button');
-      btnSig.type = 'button';
-      btnSig.textContent = 'Siguiente';
-      btnSig.disabled = paginaActual >= totalPaginas;
-      btnSig.addEventListener('click', () => irAPagina(paginaActual + 1));
-      contenedor.appendChild(btnSig);
-    }
-
-    function renderizarPagina() {
-      const grilla = document.getElementById('grilla');
-      const total = resultadosActuales.length;
-      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
-      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
-
-      const inicio = (paginaActual - 1) * POR_PAGINA;
-      const fin = Math.min(inicio + POR_PAGINA, total);
-
-      if (!total) {
-        document.getElementById('contador').textContent = 'Mostrando 0 libros';
-        grilla.innerHTML = '<p style="grid-column: 1/-1; color: #5c6773;">No se encontraron libros con ese criterio de búsqueda.</p>';
-        document.getElementById('paginacionSuperior').innerHTML = '';
-        document.getElementById('paginacionInferior').innerHTML = '';
-        return;
-      }
-
-      document.getElementById('contador').textContent =
-        `Mostrando ${inicio + 1}–${fin} de ${total} ${total === 1 ? 'libro' : 'libros'} (página ${paginaActual} de ${totalPaginas})`;
-
-      grilla.innerHTML = '';
-      resultadosActuales.slice(inicio, fin).forEach(libro => {
-        const primerTema = obtenerTemasValidos(libro)[0] || '';
-        const isbnTexto = obtenerISBN(libro);
-        const card = document.createElement('article');
-        card.className = 'tarjeta';
-        card.innerHTML = `
-          <div class="portada"></div>
-          <div class="info">
-            <div class="titulo">${escaparHTML(libro.titulo)}</div>
-            <div class="autor">${escaparHTML(libro.autor || 'Autor no especificado')}</div>
-            ${isbnTexto ? `<div class="isbn-card">ISBN: ${escaparHTML(isbnTexto)}</div>` : ''}
-            <div class="etiquetas">
-              ${primerTema ? `<span class="badge">${escaparHTML(primerTema)}</span>` : ''}
-              ${libro.ubicacion ? `<span class="badge ubicacion">${escaparHTML(libro.ubicacion)}</span>` : ''}
-            </div>
-            <button class="btn-ficha">Ver ficha completa</button>
-          </div>`;
-        card.addEventListener('click', () => abrirFicha(libro));
-        grilla.appendChild(card);
-        cargarPortada(card.querySelector('.portada'), libro);
-      });
-
-      pintarPaginacion(document.getElementById('paginacionSuperior'), totalPaginas);
-      pintarPaginacion(document.getElementById('paginacionInferior'), totalPaginas);
-    }
-
-    function actualizarBotonLimpiar() {
-      const hayFiltro =
-        document.getElementById('buscador').value.trim() !== '' ||
-        document.getElementById('filtroTema').value !== '' ||
-        document.getElementById('tipoBusqueda').value !== 'todo';
-      document.getElementById('btnLimpiar').classList.toggle('visible', hayFiltro);
-    }
-
-    function filtrar() {
-      const q = normalizar(document.getElementById('buscador').value.trim());
-      const palabras = q ? q.split(/\s+/).filter(Boolean) : [];
-      const tipo = document.getElementById('tipoBusqueda').value;
-      const t = normalizar(document.getElementById('filtroTema').value.trim());
-
-      resultadosActuales = libros.filter(l => {
-        const temasTexto = obtenerTemasValidos(l).join(' ');
-        let campoTexto = '';
-        if (tipo === 'titulo') campoTexto = l.titulo;
-        else if (tipo === 'autor') campoTexto = l.autor;
-        else if (tipo === 'temas') campoTexto = `${temasTexto} ${l.titulo} ${l.coleccion} ${l.resumen}`;
-        else if (tipo === 'inventario') campoTexto = l.inventario;
-        else if (tipo === 'isbn') campoTexto = obtenerISBN(l);
-        else campoTexto = `${l.titulo} ${l.autor} ${l.temas} ${l.inventario} ${obtenerISBN(l)} ${l.editorial} ${l.coleccion} ${l.resumen}`;
-
-        const textoNorm = normalizar(campoTexto);
-        let coincideBusqueda = true;
-        if (q) {
-          if (tipo === 'inventario') {
-            coincideBusqueda = textoNorm.includes(q);
-          } else if (tipo === 'isbn') {
-            const qIsbn = q.replace(/[^0-9x]/g, '');
-            const cIsbn = textoNorm.replace(/[^0-9x]/g, '');
-            coincideBusqueda = qIsbn ? cIsbn.includes(qIsbn) : textoNorm.includes(q);
-          } else {
-            coincideBusqueda = palabras.every(p => textoNorm.includes(p));
-          }
-        }
-
-        const coincideTema = !t ||
-          normalizar(temasTexto).includes(t) ||
-          normalizar(`${l.titulo} ${l.coleccion} ${l.resumen}`).includes(t);
-
-        return coincideBusqueda && coincideTema;
-      });
-
-      paginaActual = 1;
-      actualizarBotonLimpiar();
-      renderizarPagina();
-    }
-
-    function limpiarFiltros() {
-      document.getElementById('tipoBusqueda').value = 'todo';
-      document.getElementById('buscador').value = '';
-      document.getElementById('filtroTema').value = '';
-      filtrar();
-    }
-
-    fetch('libros.csv', { cache: 'no-cache' })
-      .then(r => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text();
-      })
-      .then(txt => {
-        libros = parsearCSV(txt).sort((a, b) =>
-          (a.titulo || '').localeCompare(b.titulo || '', 'es', { sensitivity: 'base', numeric: true })
-        );
-        resultadosActuales = libros;
-        const mapaTemas = new Map();
-        libros.forEach(l => obtenerTemasValidos(l).forEach(t => {
-          const clave = normalizar(t);
-          if (!mapaTemas.has(clave)) mapaTemas.set(clave, t);
-        }));
-        const sel = document.getElementById('filtroTema');
-        [...mapaTemas.values()].sort((a, b) => a.localeCompare(b, 'es')).forEach(t => {
-          const opt = document.createElement('option');
-          opt.value = t; opt.textContent = t; sel.appendChild(opt);
-        });
-        renderizarPagina();
-      })
-      .catch(err => {
-        document.getElementById('contador').textContent = `No se pudo cargar libros.csv (${err.message}).`;
-      });
-
-    document.getElementById('btnBuscar').addEventListener('click', filtrar);
-    document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
-    document.getElementById('buscador').addEventListener('input', filtrar);
-    document.getElementById('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') filtrar(); });
-    document.getElementById('tipoBusqueda').addEventListener('change', filtrar);
-    document.getElementById('filtroTema').addEventListener('change', filtrar);
-    document.getElementById('btnCerrar').addEventListener('click', () => document.getElementById('modalFondo').classList.remove('activo'));
-    document.getElementById('modalFondo').addEventListener('click', e => { if (e.target.id === 'modalFondo') e.target.classList.remove('activo'); });
-  </script>
-</body>
-</html>
+    .tarjeta-dest {
+      background: var(--fondo);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor
