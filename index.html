@@ -1,288 +1,102 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Biblioteca Activa - Colegio Merceditas de San Martín de CESAP</title>
-  <link rel="icon" type="image/jpeg" href="logo-biblioteca.jpeg">
-  <link rel="apple-touch-icon" href="logo-colegio.jpeg">
-  <meta name="description" content="Catálogo público en línea de Biblioteca Activa — Colegio Merceditas de San Martín de CE.S.A.P. Buscá libros por título, autor, temática, N° de inventario o ISBN.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Biblioteca Activa — Catálogo en línea">
-  <meta property="og:description" content="Consultá el catálogo de libros del Colegio Merceditas de San Martín de CE.S.A.P. desde tu celular o computadora.">
-  <meta property="og:url" content="https://bibliotecaactiva.github.io/Catalogo/">
-  <meta property="og:image" content="https://bibliotecaactiva.github.io/Catalogo/logo-colegio.jpeg">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Biblioteca Activa — Catálogo en línea">
-  <meta name="twitter:description" content="Consultá el catálogo de libros del Colegio Merceditas de San Martín de CE.S.A.P.">
-  <meta name="twitter:image" content="https://bibliotecaactiva.github.io/Catalogo/logo-colegio.jpeg">
-  <style>
-    :root {
-      --azul-colegio: #3f5975;
-      --azul-oscuro: #2c4157;
-      --dorado: #c29b38;
-      --dorado-claro: #fef8e7;
-      --verde-biblio: #156b3a;
-      --verde-claro: #e7f5ec;
-      --fondo: #f4f6f8;
-      --texto: #1f2937;
-      --gris: #5c6773;
-      --borde: #cbd5e1;
-      --superficie: #ffffff;
-    }
-    html { font-size: 100%; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Verdana, Geneva, Tahoma, sans-serif;
-      background: var(--fondo);
-      color: var(--texto);
-      line-height: 1.5;
-    }
-    :focus-visible {
-      outline: 3px solid var(--dorado);
-      outline-offset: 2px;
+function aplicarFuente() {
+        document.documentElement.style.fontSize = `${NIVELES_FUENTE[idxFuente]}%`;
+        try { localStorage.setItem('ba_font_idx', String(idxFuente)); } catch (e) {}
+      }
+      aplicarFuente();
+
+      document.getElementById('btnFuenteMenos').addEventListener('click', () => {
+        if (idxFuente > 0) { idxFuente--; aplicarFuente(); }
+      });
+      document.getElementById('btnFuenteReset').addEventListener('click', () => {
+        idxFuente = 1; aplicarFuente();
+      });
+      document.getElementById('btnFuenteMas').addEventListener('click', () => {
+        if (idxFuente < NIVELES_FUENTE.length - 1) { idxFuente++; aplicarFuente(); }
+      });
+
+      const btnContraste = document.getElementById('btnAltoContraste');
+      let altoContraste = false;
+      try { altoContraste = localStorage.getItem('ba_alto_contraste') === '1'; } catch (e) {}
+      function aplicarContraste() {
+        document.body.classList.toggle('alto-contraste', altoContraste);
+        btnContraste.setAttribute('aria-pressed', altoContraste ? 'true' : 'false');
+        try { localStorage.setItem('ba_alto_contraste', altoContraste ? '1' : '0'); } catch (e) {}
+      }
+      aplicarContraste();
+      btnContraste.addEventListener('click', () => {
+        altoContraste = !altoContraste;
+        aplicarContraste();
+      });
     }
 
-    /* Encabezado institucional */
-    header {
-      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-colegio));
-      color: white;
-      border-bottom: 5px solid var(--dorado);
-      padding: 1.5rem 1rem 2.6rem;
-    }
-    .header-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.2rem;
-    }
-    .identidad-colegio {
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-    }
-    .logo-colegio-wrap {
-      background: white;
-      border: 3px solid var(--dorado);
-      border-radius: 50%;
-      width: 92px;
-      height: 92px;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
-    .logo-colegio-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 50%;
-    }
-    .titulos-colegio h1 {
-      font-size: 1.45rem;
-      line-height: 1.25;
-      letter-spacing: 0.2px;
-    }
-    .subtitulo-biblio {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      margin-top: 0.5rem;
-      background: rgba(255,255,255,0.12);
-      padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-    .subtitulo-biblio img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      background: white;
-      border-radius: 50%;
-      padding: 2px;
-    }
-    .subtitulo-biblio span {
-      font-size: 0.85rem;
-      color: #f3f4f6;
-      font-weight: bold;
-    }
-    .btn-contacto {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--dorado);
-      color: #1f2937;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 0.85rem;
-      padding: 0.65rem 1.1rem;
-      border-radius: 8px;
-      transition: background 0.2s, transform 0.15s;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-    }
-    .btn-contacto:hover {
-      background: #d4ad45;
-      transform: translateY(-2px);
-    }
+    iniciarAccesibilidad();
+    cargarListaPortadasRepo();
 
-    /* Buscador y filtros */
-    .controles {
-      max-width: 1100px;
-      margin: -1.5rem auto 0.9rem;
-      padding: 1rem;
-      background: var(--superficie);
-      border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-    .controles-fila {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-      align-items: stretch;
-    }
-    .controles input, .controles select {
-      padding: 0.68rem 0.75rem;
-      border: 1px solid var(--borde);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      background: var(--superficie);
-      color: var(--texto);
-    }
-    .controles #tipoBusqueda { flex: 1.05; min-width: 190px; }
-    .controles #buscador { flex: 2.5; min-width: 220px; }
-    .controles #filtroTema { flex: 1.5; min-width: 210px; max-width: 100%; }
-    .controles #ordenarPor { flex: 1; min-width: 210px; }
-    .btn-buscar {
-      background: var(--azul-colegio);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0.68rem 1.35rem;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn-buscar:hover { background: var(--azul-oscuro); }
+    fetch('libros.csv', { cache: 'no-cache' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(txt => {
+        libros = parsearCSV(txt).sort(compararTitulos);
+        resultadosActuales = [...libros];
+        const mapaTemas = new Map();
+        libros.forEach(l => obtenerTemasValidos(l).forEach(t => {
+          const clave = normalizar(t);
+          if (!mapaTemas.has(clave)) mapaTemas.set(clave, t);
+        }));
+        const sel = document.getElementById('filtroTema');
+        [...mapaTemas.values()].sort((a, b) => a.localeCompare(b, 'es')).forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t; opt.textContent = t; sel.appendChild(opt);
+        });
+        renderizarDestacados();
+        renderizarPanelRevision();
+        renderizarPagina();
+        abrirLibroDesdeURL();
+      })
+      .catch(err => {
+        document.getElementById('contador').textContent = `No se pudo cargar libros.csv (${err.message}).`;
+      });
 
-    /* Barra de utilidades y accesibilidad */
-    .barra-utilidades {
-      max-width: 1100px;
-      margin: 0 auto 0.8rem;
-      padding: 0 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-    }
-    .grupo-util {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-    .btn-util {
-      background: var(--superficie);
-      color: var(--azul-oscuro);
-      border: 1px solid var(--borde);
-      border-radius: 6px;
-      padding: 0.36rem 0.72rem;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .btn-util:hover {
-      background: #e2e8f0;
-      border-color: var(--azul-colegio);
-    }
-    .btn-util[aria-pressed="true"],
-    .btn-util[aria-expanded="true"] {
-      background: var(--azul-colegio);
-      color: white;
-      border-color: var(--azul-colegio);
-    }
-    .btn-sorprendeme {
-      background: var(--dorado-claro);
-      color: #6b520f;
-      border-color: #d9bf6a;
-    }
-    .btn-sorprendeme:hover {
-      background: #faeec4;
-      border-color: var(--dorado);
-    }
-    .etiqueta-acc {
-      font-size: 0.76rem;
-      color: var(--gris);
-      margin-right: 0.15rem;
-    }
+    document.getElementById('btnBuscar').addEventListener('click', filtrar);
+    document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
+    document.getElementById('buscador').addEventListener('input', filtrar);
+    document.getElementById('buscador').addEventListener('keydown', e => { if (e.key === 'Enter') filtrar(); });
+    document.getElementById('tipoBusqueda').addEventListener('change', filtrar);
+    document.getElementById('filtroTema').addEventListener('change', filtrar);
+    document.getElementById('ordenarPor').addEventListener('change', ordenarYRenderizar);
 
-    /* Panel desplegable ¿Cómo pedir un libro? */
-    .panel-guia {
-      max-width: 1068px;
-      margin: 0 auto 1rem;
-      padding: 1rem 1.2rem;
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-left: 5px solid var(--dorado);
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    .panel-guia[hidden] { display: none; }
-    .panel-guia h2 {
-      font-size: 0.96rem;
-      color: var(--azul-oscuro);
-      margin-bottom: 0.45rem;
-    }
-    .panel-guia ol {
-      padding-left: 1.25rem;
-      margin-bottom: 0.5rem;
-    }
-    .panel-guia li { margin-bottom: 0.25rem; }
-    .panel-guia p {
-      font-size: 0.8rem;
-      color: var(--gris);
-    }
+    document.getElementById('btnComoPedir').addEventListener('click', e => {
+      const panel = document.getElementById('panelComoPedir');
+      const abrir = panel.hidden;
+      panel.hidden = !abrir;
+      e.currentTarget.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    });
 
-    /* Destacados / Recomendados del mes */
-    .seccion-destacados {
-      max-width: 1100px;
-      margin: 0 auto 1.2rem;
-      padding: 0 1rem;
-    }
-    .seccion-destacados[hidden] { display: none; }
-    .destacados-caja {
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-top: 4px solid var(--dorado);
-      border-radius: 10px;
-      padding: 0.95rem 1rem 1.05rem;
-    }
-    .destacados-titulo {
-      font-size: 0.95rem;
-      color: var(--azul-oscuro);
-      margin-bottom: 0.75rem;
-    }
-    .grilla-dest {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 0.9rem;
-    }
-    .tarjeta-dest {
-      background: var(--fondo);
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      overflow: hidden;
-      cursor
+    document.getElementById('btnSorprendeme').addEventListener('click', () => {
+      const fuente = resultadosActuales.length ? resultadosActuales : libros;
+      if (!fuente.length) return;
+      abrirFicha(fuente[Math.floor(Math.random() * fuente.length)]);
+    });
+
+    document.getElementById('btnCerrar').addEventListener('click', cerrarModal);
+    document.getElementById('modalFondo').addEventListener('click', e => {
+      if (e.target.id === 'modalFondo') cerrarModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('modalFondo').classList.contains('activo')) {
+        cerrarModal();
+      }
+    });
+
+    const btnArriba = document.getElementById('btnVolverArriba');
+    window.addEventListener('scroll', () => {
+      btnArriba.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+    btnArriba.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
